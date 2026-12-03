@@ -1,57 +1,52 @@
-# Customer and Email Engagement Analytics with Advanced SQL
+# Customer Account & Email Engagement Analysis (Advanced BigQuery SQL)
 
-Advanced SQL analysis of customer accounts, user sessions and email engagement on an e-commerce platform. The project builds a multi-table analytical dataset using CTEs, window functions and aggregations, then produces segmented reporting metrics by country and account group.
+**Stack:** Google BigQuery SQL · CTEs · window functions · `UNION ALL` · multi-table joins
 
-## Business Context
+## 1. Business Problem & Objective
+Which countries have the most active accounts and the highest email activity, and how do account settings (send interval, verification, unsubscription) relate to email engagement?
 
-The analysis addresses a common BI reporting task: combining account, session and email data from separate tables into a single analytical view that a marketing or operations team can use. The focus is on writing clean, documented SQL that a colleague can read and maintain — not just queries that return a result.
+The query combines account, session and email data into one reporting dataset for marketing and operations teams, then ranks countries by total accounts and total emails sent.
 
-## Business Questions
+## 2. Dataset & Scope
+- **Source:** BigQuery training dataset `data-analytics-mate.DA`.
+- **Tables:** `account`, `account_session`, `session`, `session_params`, `email_sent`, `email_open`, `email_visit`.
+- **Dimensions:** `date`, `country`, `send_interval`, `is_verified`, `is_unsubscribed`.
+- **Metrics:** `account_cnt`, `sent_msg`, `open_msg`, `visit_msg`, country totals and ranks.
+- **Grain:** `1` row = `1` combination of date, country and account attributes.
 
-- How many accounts are created over time, by country and by customer segment?
-- How do email engagement metrics (sent, opened, visited) vary across account groups?
-- Which countries and segments show the strongest engagement?
-- How can account, session and email data be reliably joined into one reporting dataset without row inflation?
+## 3. Methodology (`sql/customer_email_engagement_sql.md`)
+1. `account_metrics`: counts distinct accounts by date, country and account attributes (joins `account_session`, `session`, `session_params`, `account`).
+2. `email_metrics`: counts distinct sent, opened and visited messages; the send date is calculated with `DATE_ADD(session date, INTERVAL sent_date DAY)`; opens and visits are attached with `LEFT JOIN`.
+3. `unified_metrics`: combines both metric sets with `UNION ALL` (zero-filled columns) and re-aggregates. This avoids row multiplication from joining two fact tables directly.
+4. `metrics_with_totals`: country totals with `SUM() OVER (PARTITION BY country)`.
+5. `metrics_with_ranks`: country ranks with `DENSE_RANK() OVER (ORDER BY ... DESC)`.
+6. **Final `SELECT`:** keeps countries ranked in the top 10 by accounts **or** by emails sent, sorted by rank.
 
-## Dataset
+**SQL concepts:** CTEs, `JOIN` / `LEFT JOIN` across seven tables, `COUNT(DISTINCT)`, `UNION ALL`, window aggregates, `DENSE_RANK()`, date arithmetic.
 
-- Source: BigQuery training dataset (`data-analytics-mate.DA`).
-- Tables used: `account`, `account_session`, `session`, `email_sent`, `email_open`, `email_visit`.
-- Granularity: account-level and country-level aggregations.
-- Key fields: `account_id`, `country`, `created_date`, `email_confirmed`, `unsubscribed`, session counts, email engagement counts.
+## 4. Key Findings
+| Rank | Country | Accounts | Emails Sent | Open Rate | Visit Rate |
+| ---: | :--- | ---: | ---: | ---: | ---: |
+| `[insert]` | `[insert]` | `[insert]` | `[insert]` | `[insert]` | `[insert]` |
 
-## Methodology
+- `[Finding 1: insert exact metric]`
+- `[Finding 2: insert exact metric]`
+- `[Optional: link or screenshot of a Looker Studio / Tableau dashboard built on this output]`
 
-1. **Schema mapping** — understand join keys and cardinality before writing the first query.
-2. **CTE-based build-up** — each CTE isolates one logical step (account base, session counts, email metrics), making the query readable and testable in parts.
-3. **Aggregation and segmentation** — group by country, account status and date to produce a reporting table.
-4. **Window functions** — use `RANK()`, `ROW_NUMBER()` and running totals to add ranking and comparative metrics without subqueries.
-5. **Validation** — row counts are checked at each join step to confirm no unintended fan-out.
+## 5. Recommendations & Business Impact
+- `[Insert recommendation based on top countries]`
+- `[Insert recommendation based on verified / unsubscribed accounts]`
+- **Reusable reporting layer:** the output gives one clean table for BI dashboards without row inflation.
 
-## SQL Concepts Demonstrated
+## 6. Caveats & Limitations
+- **Training dataset:** focus on the SQL approach, not on absolute magnitudes.
+- **Send date is derived** from the session date plus an offset, not from a stored timestamp.
 
-- Multi-table `JOIN` (inner, left) across six related tables
-- Common Table Expressions (CTEs) for modular query structure
-- Aggregated metrics: `COUNT`, `SUM`, `AVG` with `GROUP BY`
-- Window functions: `RANK()`, `ROW_NUMBER()`, `SUM() OVER (PARTITION BY ...)`
-- Conditional aggregation: `COUNTIF`, `SUM(CASE WHEN ...)`
-- BigQuery dialect syntax
+## 7. Repository Structure
+- `sql/customer_email_engagement_sql.md`: full BigQuery query with step-by-step CTEs.
 
-## Repository Structure
+## 8. How to Run
+Open the query in the BigQuery console with access to `data-analytics-mate.DA` and run it as a single statement.
 
-```
-.
-├── README.md
-└── sql/
-    └── customer_email_engagement_sql.md
-```
-
-## How to Use
-
-1. Open `sql/customer_email_engagement_sql.md` to read the full query with inline comments.
-2. To run the queries, access the `data-analytics-mate.DA` BigQuery dataset and execute in the BigQuery console or via `pandas-gbq`.
-3. Each CTE is labelled so individual sections can be tested independently.
-
-## Portfolio Value
-
-SQL is the most consistently tested skill in Data Analyst interviews. This project demonstrates the ability to work with normalised relational data, build readable multi-step queries, and produce a reporting-ready output — the core of what an analyst does before any visualisation layer is applied.
+## Author
+**Andrii Chaplynskyi**, Data Analyst · [GitHub](https://github.com/andrii-chaplynskyi) · [LinkedIn](https://www.linkedin.com/in/andrii-chaplynskyi)
